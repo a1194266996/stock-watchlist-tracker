@@ -1,0 +1,101 @@
+Metadata-Version: 2.4
+Name: stock-watchlist-tracker
+Version: 0.1.0
+Summary: Track watchlist moves, dividend yields, valuation reasonableness, and Feishu bot reports.
+Requires-Python: >=3.12
+Description-Content-Type: text/markdown
+Requires-Dist: pydantic>=2.7
+Requires-Dist: pydantic-settings>=2.2
+Requires-Dist: requests>=2.31
+Requires-Dist: rich>=13.7
+Requires-Dist: typer>=0.12
+Requires-Dist: yfinance>=0.2.40
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0; extra == "dev"
+
+# Stock Watchlist Tracker
+
+记录自选股走势、银行股股息率、科技股估值合理性，并通过飞书自定义机器人推送。
+
+## 安装
+
+服务器上使用你已经创建好的 conda 环境：
+
+```bash
+cd /data/work/stock-watchlist-tracker
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate myenv
+pip install -e '.[dev]'
+```
+
+复制配置：
+
+```bash
+cp .env.example .env
+```
+
+填写 `.env`：
+
+```text
+FEISHU_WEBHOOK_URL=https://open.feishu.cn/open-apis/bot/v2/hook/xxxx
+FEISHU_SECRET=
+```
+
+如果飞书机器人开启了签名校验，填写 `FEISHU_SECRET`。
+
+## 使用
+
+初始化银行自选股：
+
+```bash
+stock-watch seed
+```
+
+默认加入：
+
+- 兴业银行 `601166.SS`
+- 招商银行 `600036.SS`
+- 农业银行 `601288.SS`
+- 交通银行 `601328.SS`
+
+添加其他股票：
+
+```bash
+stock-watch add AAPL --name Apple --sector tech --market US
+stock-watch add 0700.HK --name 腾讯控股 --sector tech --market HK
+```
+
+采集走势和指标：
+
+```bash
+stock-watch collect --interval 30m
+stock-watch collect --interval 1h
+stock-watch collect --interval 1d
+stock-watch collect --interval 1wk
+stock-watch collect --interval 1mo
+stock-watch collect --interval 1y
+```
+
+查看报告：
+
+```bash
+stock-watch report --interval 1d
+```
+
+发送到飞书：
+
+```bash
+stock-watch send --interval 1d
+```
+
+持续运行调度器：
+
+```bash
+stock-watch run
+```
+
+默认调度会在交易时段采集 `30m`、`1h`，每天收盘后推送 `1d`，每周五推送 `1wk`，每月初推送 `1mo`。
+
+## 说明
+
+行情和基本面数据来自 Yahoo Finance 生态数据源，可能有延迟、缺字段或 A 股覆盖不完整的情况。这里的“合理性”只是辅助观察信号，不构成投资建议。
